@@ -1,0 +1,508 @@
+%%
+%% PPC final report. Based on the faculty template (acmart, sigplan).
+%% Limit: 8 pages of content + 2 pages of references.
+%%
+%% Figures/tables in figures/ and generated/ are produced by analysis/analyze.py
+%% and analysis/analyze_w2.py. Text inside \fillin{...} (red) must be completed
+%% with the real results before submitting.
+%%
+\documentclass[sigplan]{acmart}
+\settopmatter{printacmref=false}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\setlength{\emergencystretch}{3em} % allows long \texttt{} names to wrap
+\newcommand{\fillin}[1]{\textcolor{red}{[#1]}}
+\newcommand{\Qlow}{$Q_{low}$}
+\newcommand{\Qhigh}{$Q_{high}$}
+\newcommand{\maybefig}[2]{\IfFileExists{#1}{\includegraphics[width=#2]{#1}}{\fillin{missing: #1}}}
+\newcommand{\maybeinput}[1]{\IfFileExists{#1}{\input{#1}}{\fillin{missing: #1}}}
+
+\begin{document}
+
+\title{How Data Structure Complexity Affects Java Parallelization Overhead}
+
+\author{Wesley Augusto}
+\affiliation{%
+ \institution{
+  Programação Paralela e Concorrente \\
+  Mestrado em Engenharia Informática \\
+  Faculdade de Ciências, Universidade de Lisboa}
+  \city{Lisboa}
+  \country{Portugal}
+ }
+\email{fc66398@alunos.ciencias.ulisboa.pt}
+
+\begin{abstract}
+Java makes parallelism one method call away (\texttt{parallelStream()}), and thread-safe
+collections one wrapper away (\texttt{Collections.synchronized*}). Whether either pays off
+depends on how the underlying data structure is laid out and split. We measure, with JMH on a
+4-core/8-thread machine, (i) the speedup of parallel map-reduce over five Java collections across
+four input sizes, two per-element costs and four thread counts (200 configurations), and
+(ii) the throughput of three global-lock vs.\ concurrent collection pairs under an 80/20 read/write
+mix (48 configurations), with 30 samples each and non-parametric statistics.
+With CPU-bound work, every structure benefits from $N=10^3$ ($S_p\approx2$). With memory-bound work,
+parallelism is up to 16$\times$ \emph{slower} for small inputs, pays off only from $N=10^4$ (HashSet,
+TreeSet) or $10^5$ (array-based), and never for LinkedList, whose splitting alone makes it
+2.4$\times$ slower. Pointer-based sets show the largest speedups (up to 8.7$\times$) only because their
+sequential traversal is latency-bound: they remain 8$\times$ slower than ArrayList in absolute time.
+Under contention, synchronized wrappers lose 40--76\% of their single-thread throughput, while concurrent
+sets scale up to 5.5$\times$ and outperform them by up to 13.5$\times$ at $T=8$.
+\end{abstract}
+
+\pagestyle{plain}
+\maketitle
+
+%% =====================================================================
+\section{Introduction}
+
+\noindent\textbf{Context.} Since Java~8, any collection can be processed in parallel by replacing
+\texttt{stream()} with \texttt{parallelStream()}: the Streams API splits the source with a
+\texttt{Spliterator} and executes the pieces on a work-stealing \texttt{ForkJoinPool}~\cite{lea2000,goetz2016}.
+Likewise, any collection can be made thread-safe by wrapping it with
+\texttt{Collections.synchronized*}, or replaced by a purpose-built concurrent structure from
+\texttt{java.util.concurrent}~\cite{jdk21api,herlihy2020}.
+
+\noindent\textbf{Problem.} These choices are easy to make and hard to predict. The cost of
+parallelizing a stream depends on how cheaply its source can be \emph{split} (an array splits in
+$O(1)$, a linked list must be walked), on how its elements are laid out in memory (contiguous
+arrays vs.\ pointer-chasing nodes~\cite{drepper2007}), and on how much work is done per element.
+The cost of sharing a collection between threads depends on whether it serializes every operation
+behind one lock. The JavaDoc documents asymptotic complexities, but not these constant factors.
+
+\noindent\textbf{Motivation.} Developers commonly assume that \texttt{parallelStream()} brings
+``free'' speedup and that a synchronized wrapper is an acceptable way to share a collection. When
+the assumption is wrong, the cost is real: a parallel stream that is slower than its sequential
+version still occupies the shared common pool, and a contended global lock caps a service's
+throughput regardless of how many cores it has. Collections are the most used constructs of the
+Java platform (e.g., \texttt{ArrayList} alone appears over 35 million times in GitHub Java
+code~\cite{oliveira2019}), so guidance on \emph{when} parallelism pays off for \emph{which}
+structure is directly actionable. Unlike previous work, which compares collections by energy or by
+sequential operation cost~\cite{hasan2016,costa2017,oliveira2019}, we measure the
+\emph{parallelization overhead} itself, across structures, sizes, work per element and thread counts.
+
+\noindent\textbf{Research questions.}
+
+\noindent\textbf{RQ1.} How do the collection structure (ArrayList, ArrayDeque, HashSet, TreeSet,
+LinkedList), the input size $N$ and the per-element cost ($Q_{low}$: memory-bound bitwise mix;
+$Q_{high}$: CPU-bound SHA-256) affect the speedup of a parallel map-reduce stream, and from which
+$N$ does parallelism pay off?\\
+\textbf{H1.} Contiguous structures (ArrayList, ArrayDeque) scale best thanks to $O(1)$ index splitting
+and spatial locality; LinkedList suffers parallel slowdown ($S_p<1$); HashSet and TreeSet are
+intermediate. \emph{Falsified if} a pointer-based structure reaches a higher $S_p$ than the
+array-based ones, or LinkedList reaches $S_p>1$.
+
+\noindent\textbf{RQ2.} How does the speedup scale with the number of worker threads
+$T\in\{1,2,4,8\}$ on a 4-core/8-thread CPU?\\
+\textbf{H2.} Speedup grows almost linearly up to $T=4$ (physical cores) and flattens from 4 to 8
+(hyper-threads), except for memory-latency-bound traversals, which may still benefit from
+hyper-threading. \emph{Falsified if} $S_p(8)/S_p(4)$ is similar for all workloads.
+
+\noindent\textbf{RQ3.} Under concurrent mutation (80\% reads / 20\% writes), how does the throughput
+of global-lock wrappers compare with that of concurrent structures as $T$ grows?\\
+\textbf{H3.} Concurrent structures (\texttt{ConcurrentHashMap.newKeySet}, \texttt{ConcurrentSkipListSet})
+scale with $T$, while \texttt{synchronized*} wrappers do not (throughput flat or decreasing), so the gap
+widens with $T$. \texttt{CopyOnWriteArrayList} is the exception: it copies the whole array on every
+write, so with 20\% writes it should be slower than its synchronized counterpart.
+\emph{Falsified if} the wrappers' throughput grows with $T$, or the concurrent/wrapper ratio does not grow.
+
+\noindent\textbf{Contributions.} (1) An open, reproducible JMH suite with 248 configurations;
+(2) break-even sizes per structure and workload; (3) a characterization of thread scaling and of
+global-lock vs.\ concurrent collections on the same machine, with effect sizes.
+
+\noindent\textbf{Outline.} Section~\ref{sec:background} introduces the mechanisms involved;
+Section~\ref{sec:relatedwork} reviews related work; Section~\ref{sec:method} describes the
+methodology and setup; Section~\ref{sec:results} presents the results, discussed in
+Section~\ref{sec:discussion}; Section~\ref{sec:threats} lists threats to validity and
+Section~\ref{sec:conclusions} concludes.
+
+%% =====================================================================
+\section{Background} \label{sec:background}
+
+\noindent\textbf{Parallel streams and Spliterators.} A parallel stream recursively calls
+\texttt{trySplit()} on the source \texttt{Spliterator} to create subtasks, which run on a
+\texttt{ForkJoinPool}. The stream framework stops splitting when a piece is smaller than
+$N/(4P)$, where $P$ is the parallelism of the \emph{common} pool (\texttt{AbstractTask.LEAF\_TARGET} in the
+JDK), so the number of leaf tasks does not depend on the pool that actually executes them.
+How \texttt{trySplit()} works is structure-specific~\cite{jdk21api}: \textbf{ArrayList} and
+\textbf{ArrayDeque} halve an index range in $O(1)$ and report exact sizes (\texttt{SIZED|SUBSIZED});
+\textbf{HashSet} halves the range of buckets of its internal table (balanced only if keys are well
+distributed); \textbf{TreeSet} splits at the root of its red-black tree and then at subtree roots, which
+gives roughly balanced halves; \textbf{LinkedList} cannot be split without walking it, so its
+spliterator copies the next batch of elements (1024, 2048, \ldots) into a new array and hands that
+array off as a subtask. Splitting a LinkedList therefore costs $O(N)$ time and allocates memory.
+
+\noindent\textbf{Fork/Join and work stealing.} Each worker of a \texttt{ForkJoinPool} keeps a deque of
+tasks; idle workers steal from others~\cite{lea2000}. Starting a parallel stream has a fixed cost
+(task creation, submission, joining) that must be amortized over enough work per element and
+enough elements. Amdahl's law~\cite{amdahl1967} bounds the speedup by the sequential fraction,
+which here includes splitting and combining.
+
+\noindent\textbf{Memory layout.} An \texttt{ArrayList} of \texttt{Integer} stores contiguous
+references, so traversal benefits from hardware prefetching. A \texttt{LinkedList},
+\texttt{HashSet} or \texttt{TreeSet} stores nodes scattered in the heap, so each step is a dependent
+load that may miss the cache~\cite{drepper2007}. Such latency-bound code leaves the core idle while
+waiting, which is exactly what simultaneous multithreading (hyper-threading) and additional threads
+can overlap.
+
+\noindent\textbf{Thread-safe collections.} \texttt{Collections.synchronized*} wraps every method in a
+single monitor, so all operations, including reads, are serialized. \texttt{ConcurrentHashMap}
+uses fine-grained locking on bins for writes and lock-free reads; \texttt{ConcurrentSkipListSet} is a
+lock-free skip list; \texttt{CopyOnWriteArrayList} gives lock-free reads by copying the whole array on
+each write~\cite{jdk21api,herlihy2020}.
+
+%% =====================================================================
+\section{Related Work} \label{sec:relatedwork}
+
+\noindent\textbf{Collections and performance/energy.} Hasan et al.~\cite{hasan2016} built energy
+profiles of Java collection operations and showed that the choice of implementation changes energy
+use substantially. Pereira et al.~\cite{pereira2016} measured the influence of the Java Collection
+Framework on the overall energy of applications. Costa et al.~\cite{costa2017} studied how
+collections are used in practice and benchmarked alternative implementations, finding that
+replacing them can improve performance. Oliveira et al.~\cite{oliveira2019} built energy profiles for
+40 collection implementations and statically recommended replacements, achieving up to 17\% energy
+savings; they stress that thread-safe collections must never be compared with, or replaced by,
+thread-unsafe ones, a rule we follow in W2. Their methodology (30 repetitions, warm-up, Shapiro-Wilk,
+Wilcoxon-Mann-Whitney, Cliff's $\delta$) is the basis of ours.
+These works focus on single operations (insert, iterate, remove) and on energy; none measures how
+well each structure \emph{parallelizes} through the Streams API.
+
+\noindent\textbf{Thread-safe collections.} Pinto et al.~\cite{pinto2016} compared the performance and
+energy of Java's thread-safe collections under several thread counts, finding large differences
+(e.g., \texttt{Hashtable} vs.\ \texttt{ConcurrentHashMap}). Lin and Dig~\cite{lindig2015} showed that
+compound check-then-act operations on concurrent collections are frequently misused, which is
+relevant to how we design W2 operations (Section~\ref{sec:threats}). Herlihy et
+al.~\cite{herlihy2020} describe the lock-free and fine-grained designs we evaluate.
+
+\noindent\textbf{Fork/Join and parallel streams.} Lea~\cite{lea2000} introduced the Fork/Join framework
+and its work-stealing scheduler, and Goetz~\cite{goetz2016} explained, qualitatively, why
+\texttt{ArrayList} splits well and \texttt{LinkedList} poorly in parallel streams. We turn that
+qualitative advice into measured speedups and break-even sizes.
+
+\noindent\textbf{Benchmarking methodology.} Georges et al.~\cite{georges2007} showed that Java
+performance results are often reported without statistical rigor and recommend multiple VM
+invocations with confidence intervals. Barrett et al.~\cite{barrett2017} showed that VM warm-up is
+often non-monotonic, motivating explicit warm-up and multiple forks. JMH~\cite{jmh} implements
+forks, warm-up and dead-code elimination protection.
+
+\noindent\textbf{What this study adds.} An empirical, statistically supported comparison of
+parallelization overhead across five collection families, four sizes, two per-element costs and
+four thread counts, plus a global-lock vs.\ concurrent comparison under mutation, on one documented
+machine with all code and data available.
+
+%% =====================================================================
+\section{Methodology} \label{sec:method}
+
+\subsection{Workload W1: parallel map-reduce}
+Each benchmark sums $f(x)$ over all elements of a collection:
+\texttt{c.stream().mapToLong(f).sum()} (sequential) or
+\texttt{c.parallelStream().mapToLong(f).sum()} (parallel). To make the number of worker threads
+$T$ a controlled variable, the parallel stream is submitted to a dedicated
+\texttt{new ForkJoinPool(T)}; a parallel stream started from a worker of a pool runs in that pool
+rather than in the common pool.
+
+\noindent\textbf{Independent variables.} Structure $\in$ \{ArrayList, ArrayDeque, HashSet, TreeSet,
+LinkedList\}; $N\in\{10^3,10^4,10^5,10^6\}$; per-element cost $Q\in\{Q_{low}, Q_{high}\}$; mode
+$\in$ \{sequential, parallel with $T\in\{1,2,4,8\}$\}. $Q_{low}$ is the SplitMix64 finalizer
+(three multiply/xor-shift rounds, a few nanoseconds), so traversal dominates. $Q_{high}$ computes the
+SHA-256 digest of the element's four bytes (one \texttt{MessageDigest} per thread), so computation
+dominates. This gives $5\times4\times2\times(1+4)=200$ configurations.
+
+\noindent\textbf{Dependent variables.} Average time per operation ($\mu$s/op, one operation = one
+full map-reduce over $N$ elements); speedup $S_p = \tilde T_{seq}/\tilde T_{par}$ (ratio of medians);
+allocation rate (MB/s, JMH \texttt{-prof gc}).
+
+\noindent\textbf{Held constant.} Element values: $N$ distinct pseudo-random integers from a fixed seed
+(42), inserted in the same order in every structure and fork. The collection is built once per fork,
+outside the measured region, and is only read. The result of each operation is returned to JMH, so
+the computation cannot be removed as dead code; sequential and parallel versions were checked to
+return identical sums.
+
+\subsection{Workload W2: concurrent mutation}
+$T\in\{1,2,4,8\}$ JMH threads share one collection and repeatedly perform a random operation:
+80\% reads and 20\% writes. For sets, a read is \texttt{contains(k)} and a write is \texttt{add(k)} or
+\texttt{remove(k)} with equal probability, with $k$ uniform in $[0,2N)$ and $N$ keys initially present,
+so the expected size stays $N$. For lists, a read is \texttt{get(i)} and a write is \texttt{set(i,v)},
+$i$ uniform in $[0,N)$, so the size is constant. Each thread has its own
+\texttt{SplittableRandom} seeded with $42+\textit{threadIndex}$. The collection is rebuilt before every
+iteration, outside the measured region. Following~\cite{oliveira2019,pinto2016}, only thread-safe
+structures are compared, in three pairs (global lock vs.\ concurrent):
+\begin{itemize}
+  \item \textbf{Hash:} \texttt{synchronizedSet(HashSet)} vs.\\ \texttt{ConcurrentHashMap.newKeySet()};
+  \item \textbf{Tree:} \texttt{synchronizedSortedSet(TreeSet)} vs.\\ \texttt{ConcurrentSkipListSet};
+  \item \textbf{List:} \texttt{synchronizedList(ArrayList)} vs.\\ \texttt{CopyOnWriteArrayList}.
+\end{itemize}
+With $N\in\{10^4,10^5\}$ this gives $6\times2\times4=48$ configurations.
+The dependent variable is the aggregate throughput (operations/ms over all threads).
+
+\subsection{Measurement protocol}
+All benchmarks use JMH~1.37~\cite{jmh}. Each configuration runs in 3 fresh JVM forks; each fork
+performs 5 warm-up iterations (discarded) followed by 10 measurement iterations of 1\,s. Each
+iteration reports the mean time per operation (W1) or throughput (W2) over all invocations executed
+in that second, giving $3\times10=30$ samples per configuration, the same sample size as
+Oliveira et al.~\cite{oliveira2019}. Multiple forks capture between-JVM variance~\cite{georges2007},
+and warm-up iterations absorb JIT compilation, whose duration and outcome are not
+predictable~\cite{barrett2017}. All JVMs use a fixed heap (\texttt{-Xms4G -Xmx4G}) and G1.
+
+\subsection{Statistical analysis}
+For each comparison (sequential vs.\ parallel in W1; wrapper vs.\ concurrent in W2) we test
+normality with Shapiro-Wilk~\cite{shapiro1965}. Since most samples are not normal
+(Section~\ref{sec:results}), we use the two-sided Mann-Whitney U test~\cite{mann1947}, with Holm's
+correction~\cite{holm1979} for the 160 (W1) and 24 (W2) comparisons, and report Cliff's
+$\delta$~\cite{cliff1993} as effect size, interpreted with Romano et al.'s thresholds (negligible
+$<0.147$, small $<0.33$, medium $<0.474$, large otherwise)~\cite{romano2006}. Speedups and throughput
+ratios are ratios of medians with 95\% bootstrap confidence intervals (2000 resamples). We define the
+\emph{break-even size} of a structure and workload as the smallest $N$ at which the parallel version is
+significantly faster (lower CI bound of $S_p$ above 1 and $p_{\mathrm{Holm}}<0.05$). No outliers are
+removed.
+
+\subsection{Experimental setup}
+\begin{table}[h]
+\caption{Experimental environment.}
+\label{tab:setup}
+\footnotesize
+\begin{tabular}{@{}lp{0.68\columnwidth}@{}}
+\toprule
+Machine & MacBook Pro (Mid 2015) \\
+CPU & Intel Core i7, 2.2\,GHz, 4 cores / 8 threads (HT) \\
+Memory & 16\,GB \\
+OS & macOS 12.7.6 \\
+JVM & OpenJDK 21.0.5 (Eclipse Temurin), G1, 4\,GB fixed heap \\
+Harness & JMH 1.37, Blackhole mode: compiler \\
+Analysis & Python 3, SciPy, pandas, matplotlib \\
+Conditions & AC power, all other applications closed, Turbo Boost on \\
+Total run time & 199 min (W1 + W2, 6 Dec 2026) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:setup} summarizes the environment. Everything needed to reproduce the study
+(benchmarks, run scripts, raw JMH JSON files, analysis scripts and this paper) is in the
+repository; \texttt{run\_all.sh} records the environment in \texttt{results/env.txt}.
+
+\noindent\textbf{Deviations from the proposal.} The proposal also listed an \texttt{Executor} mode and a
+regex variant of $Q_{high}$; both were dropped to keep the design factorial and the run time within
+one session. W2 was redesigned after the progress check-in: mutating non-thread-safe collections
+from several threads is a data race, so W2 compares only thread-safe pairs.
+
+%% =====================================================================
+\section{Results} \label{sec:results}
+
+Normality was rejected (Shapiro-Wilk, $p<0.05$) for at least one side of 145 of the 160 W1 comparisons
+and for 29 of the 48 W2 samples, which justifies the non-parametric tests. Of the 160 W1 comparisons,
+144 are significant after Holm's correction; the 16 that are not are all at $T=1$, where the parallel
+stream runs on a single worker and $S_p$ lies between 0.95 and 1.06. This acts as a control: with one
+worker the parallel and sequential versions are indistinguishable, except for LinkedList (below).
+All 24 W2 comparisons are significant. Two W2 configurations (\texttt{CopyOnWriteArrayList},
+$N=10^5$, $T\in\{4,8\}$) produced bimodal samples and are excluded (Section~\ref{sec:threats}); the
+maximum coefficient of variation among all other configurations is 27\%.
+
+\subsection{RQ1: speedup by structure, size and workload}
+
+\begin{figure}[t]
+  \centering
+  \maybefig{figures/w1_speedup_vs_n.pdf}{\columnwidth}
+  \caption{W1 speedup vs.\ $N$ ($T=8$), with 95\% bootstrap CIs. Below the dashed line ($S_p=1$)
+  the parallel stream is slower than the sequential one.}
+  \label{fig:speedup}
+\end{figure}
+
+\maybeinput{generated/table_w1_breakeven.tex}
+
+Figure~\ref{fig:speedup} and Table~\ref{tab:breakeven} summarize W1 with $T=8$.
+\textbf{With $Q_{high}$} every structure is already faster in parallel at $N=10^3$
+($S_p=1.82$--$2.08$) and reaches $S_p=2.86$--$3.98$ at $N=10^6$; the structure matters little because
+the SHA-256 computation (about 290\,ns per element sequentially) dominates the cost of reaching the element.
+\textbf{With $Q_{low}$} the picture changes completely. At $N=10^3$ the parallel stream is 3.9 to
+15.6$\times$ slower than the sequential one ($S_p=0.064$--$0.254$): the fixed cost of starting, splitting
+and joining the parallel computation (about 30\,$\mu$s) exceeds the whole sequential traversal (2--10\,$\mu$s).
+HashSet and TreeSet break even at $N=10^4$, the array-based structures only at $N=10^5$, and LinkedList
+never does: its $S_p$ stays between 0.10 and 0.58 up to $N=10^6$.
+
+\begin{figure}[t]
+  \centering
+  \maybefig{figures/w1_abs_times.pdf}{\columnwidth}
+  \caption{W1 cost per element at $N=10^6$ (log scale): sequential (hollow) vs.\
+  parallel with $T=8$ (filled). A long segment means a large speedup; a low filled dot means a fast
+  structure.}
+  \label{fig:abs}
+\end{figure}
+
+\maybeinput{generated/table_w1.tex}
+
+At $N=10^6$ with $Q_{low}$, the pointer-based sets show by far the largest speedups (HashSet 7.95,
+TreeSet 8.68; Table~\ref{tab:w1}), against 2.42--2.46 for the array-based structures. This contradicts
+H1, which predicted contiguous structures to scale best. Figure~\ref{fig:abs} explains why the
+speedup is misleading: sequentially, a TreeSet costs 114\,ns per element and a HashSet 90\,ns, against
+3.7\,ns for ArrayList (24--31$\times$ more). Parallelism recovers much of that, but the parallel TreeSet
+(13.1\,ns/element) is still 8.5$\times$ slower than the parallel ArrayList (1.5\,ns/element), and even
+3.5$\times$ slower than the \emph{sequential} ArrayList. LinkedList is the only structure whose parallel
+version is slower than its sequential one at every size (7.8 vs.\ 4.6\,ns/element at $N=10^6$), which
+confirms that part of H1. Its parallel runs allocate 470\,MB/s, against 4.4\,MB/s for ArrayList, which is
+the signature of the batch copies made by its spliterator.
+
+These results reproduce the preliminary measurements of the progress check-in (run on 11 Nov with the
+same code for $N\le10^5$, $T=8$): the break-even sizes are identical, the median difference between the two
+runs' speedups is 4.5\% and the largest is 17\% (LinkedList, $Q_{low}$, $N=10^3$, $S_p$ 0.081 vs.\ 0.095),
+e.g., TreeSet $Q_{low}$, $N=10^5$: 5.90 then, 5.84 now.
+
+\subsection{RQ2: scaling with the number of threads}
+\begin{figure}[t]
+  \centering
+  \maybefig{figures/w1_scalability.pdf}{\columnwidth}
+  \caption{W1 speedup vs.\ number of threads $T$ at $N=10^6$. Dotted: ideal linear speedup;
+  grey vertical line: number of physical cores.}
+  \label{fig:scal}
+\end{figure}
+
+\maybeinput{generated/table_w1_scal.tex}
+
+Figure~\ref{fig:scal} and Table~\ref{tab:scal} show the effect of $T$ at $N=10^6$. With $T=1$, all
+structures run at $S_p=0.92$--$1.03$ except LinkedList with $Q_{low}$, which already runs at $S_p=0.42$:
+splitting and copying alone make it 2.4$\times$ slower before any parallelism is available, and adding
+threads only brings it to 0.58. Up to $T=4$ (the physical cores), speedup grows for every other structure,
+but sub-linearly for $Q_{high}$ (2.66--3.66, i.e., 67--92\% efficiency) and for the array-based structures
+with $Q_{low}$ (2.11--2.26). From $T=4$ to $T=8$ (hyper-threads) the behaviour splits, as H2 predicted:
+the CPU-bound workload gains at most 11\% and ArrayList even loses 10\% ($3.20\rightarrow2.89$), whereas
+the latency-bound traversals gain substantially (HashSet $6.35\rightarrow7.95$, TreeSet
+$5.43\rightarrow8.68$, $+60\%$). The pointer-based sets exceed the number of physical cores already at
+$T=4$ (HashSet 6.35, TreeSet 5.43).
+
+\subsection{RQ3: global lock vs.\ concurrent structures}
+\begin{figure}[t]
+  \centering
+  \maybefig{figures/w2_throughput.pdf}{\columnwidth}
+  \caption{W2 throughput (80\% reads / 20\% writes) vs.\ $T$, log scale. Solid: concurrent
+  structure; dashed: \texttt{Collections.synchronized*} wrapper; same colour: same pair. Grey crosses:
+  unstable measurements, excluded (Section~\ref{sec:threats}).}
+  \label{fig:w2}
+\end{figure}
+
+\maybeinput{generated/table_w2.tex}
+
+Figure~\ref{fig:w2} and Table~\ref{tab:w2} show W2. All three synchronized wrappers \emph{lose}
+throughput as soon as a second thread is added and stay flat afterwards: from $T=1$ to $T=8$,
+\texttt{synchronizedList} keeps 24\% of its single-thread throughput, \texttt{synchronizedSet} 31--47\%
+and \texttt{synchronizedSortedSet} 56--61\%. The concurrent sets scale instead:
+\texttt{ConcurrentHashMap.newKeySet()} by 3.41$\times$ ($N=10^4$) and 5.51$\times$ ($N=10^5$), and
+\texttt{ConcurrentSkipListSet} by 4.46$\times$ and 5.34$\times$. With one thread the comparison is
+different: the hash pair is close (the concurrent set is 1.16--1.22$\times$ faster, $\delta\approx0.93$)
+and \texttt{synchronizedSortedSet} is \emph{faster} than \texttt{ConcurrentSkipListSet} (ratio 0.58--0.71,
+$\delta=-1$); the skip list wins from $T=2$ on. At $T=8$ the concurrent sets are 13.3--13.5$\times$
+(hash) and 5.1--5.7$\times$ (tree) faster, all with $\delta=+1$. \texttt{CopyOnWriteArrayList} behaves
+as H3 expected: with 20\% writes it is 11.6$\times$ slower than \texttt{synchronizedList} at $N=10^4$,
+$T=8$, and 418$\times$ slower at $N=10^5$, $T=1$, because each write copies the whole array.
+
+%% =====================================================================
+\section{Discussion} \label{sec:discussion}
+
+\noindent\textbf{Splitting cost decides whether parallelism can pay off at all.} The $T=1$ runs isolate the
+overhead of the parallel machinery from the benefit of extra workers. For index-based and tree/hash
+spliterators this overhead is negligible at large $N$, so the speedup is decided by the work per element.
+For LinkedList it is not: copying batches into arrays doubles the cost per element before parallelism
+starts, and with cheap work no number of threads recovers it. This turns the qualitative advice that
+LinkedList ``splits poorly''~\cite{goetz2016} into a measured fact, and adds a nuance: with expensive
+work per element ($Q_{high}$) LinkedList scales as well as ArrayList, because the copying becomes a small
+fraction of the total.
+
+\noindent\textbf{Speedup rewards slow baselines.} The largest speedups in this study belong to the two
+structures that are slowest sequentially. Their in-order traversal is a chain of dependent loads over nodes
+scattered in a heap much larger than the caches, so a single thread spends most of its time waiting for
+memory~\cite{drepper2007}. Several workers (and, with hyper-threading, two per core) keep more cache misses
+in flight at the same time, which is consistent with both the super-linear speedup over physical cores and
+the large gain from $T=4$ to $T=8$; confirming this mechanism would require hardware counters, which we did
+not collect. Array-based structures are already fast sequentially and, at about 1.5\,ns per boxed element in
+parallel, are probably limited by memory bandwidth, which is why they stop at $S_p\approx2.4$. The practical
+lesson is that speedup must be read together with absolute time (Figure~\ref{fig:abs}): choosing ArrayList
+over TreeSet saves more than parallelizing the TreeSet.
+
+\noindent\textbf{Hyper-threading helps latency, not computation.} SHA-256 keeps the execution units busy, so
+two hyper-threads on one core compete for them and add little or nothing (ArrayList even slows down). Memory-bound
+traversals leave those units idle, so the second hyper-thread fills them. Amdahl's law~\cite{amdahl1967}
+explains why no workload reaches 8: splitting, task management and the final combination remain serial.
+
+\noindent\textbf{Practical thresholds.} Table~\ref{tab:breakeven} can be used directly as a guideline on this
+class of machine: parallel streams over any structure are worth it when the per-element work is in the
+order of hundreds of nanoseconds; with cheap per-element work, only from $10^4$ elements for HashSet/TreeSet
+and $10^5$ for array-based lists, and never for LinkedList. Because a slower-than-sequential parallel stream
+still occupies the shared common pool, getting this wrong costs both latency and capacity.
+
+\noindent\textbf{Global locks collapse under contention.} The synchronized wrappers do not merely fail to
+scale; they lose throughput with the second thread, because every operation, including reads, now hands
+the lock and its cache line between cores. Concurrent structures avoid this by letting reads proceed without
+locking and by locking only small parts of the structure on writes~\cite{herlihy2020}. This agrees with
+Pinto et al.~\cite{pinto2016}, who also observed large differences between thread-safe implementations.
+The single-thread results show that the choice is not free: when there is no contention, a synchronized
+TreeSet is faster than a skip list. \texttt{CopyOnWriteArrayList} is only appropriate when writes are rare;
+with 20\% writes it is the worst choice by one to two orders of magnitude.
+
+%% =====================================================================
+\section{Threats to Validity} \label{sec:threats}
+
+\noindent\textbf{Internal validity.} Turbo Boost was left on and macOS does not allow pinning threads
+to cores, so the CPU frequency and thread placement may vary between iterations; multiple forks and
+non-parametric statistics mitigate but do not remove this. The parallel time includes submitting the
+stream to the dedicated pool. The number of leaf tasks of a parallel stream is fixed by the common pool's
+parallelism, not by $T$ (Section~\ref{sec:background}), so for small $T$ each worker processes more
+tasks; this is the behaviour real applications get, but it means $T$ varies workers, not the
+decomposition. The 10 samples of a fork are not fully independent; the 3 forks capture the
+between-JVM variance. Finally, for \texttt{CopyOnWriteArrayList} with $N=10^5$ and $T\in\{4,8\}$, single
+iterations alternated between about 90\,ops/ms (consistent with the $T=1$ result, the physical limit when each
+write copies 400\,KB under a lock) and 3{,}000--17{,}000\,ops/ms within the same JVM. We attribute this to how
+JMH aggregates throughput (the sum of per-thread rates) when operations are long and serialized: a thread whose
+measured window contains few or no writes reports a read-only rate. These two configurations (coefficient of
+variation above 50\%) are excluded; an operation-count-based measurement would be needed to report them.
+
+\noindent\textbf{Construct validity.} $Q_{low}$ and $Q_{high}$ are synthetic: real per-element work lies
+somewhere between them. Elements are boxed \texttt{Integer}s, so even ArrayList traversal involves one
+pointer dereference per element. In W2, keys are uniform (no hot spots) and the list ``write'' is
+\texttt{set}, which does not change the size; workloads with skewed keys, structural list
+modifications or compound check-then-act operations~\cite{lindig2015} may behave differently.
+
+\noindent\textbf{External validity.} All results come from a single, 2015 laptop with 4 cores and
+hyper-threading, one OS and one JVM; Oliveira et al.~\cite{oliveira2019} showed that collection rankings
+can change across devices. Absolute numbers should not be generalized; the relative trends
+(e.g., which structures parallelize poorly) are more likely to hold, but this remains to be verified
+on other hardware, especially machines with more cores.
+
+%% =====================================================================
+\section{Conclusion and Future Work} \label{sec:conclusions}
+
+\noindent\textbf{RQ1.} The per-element cost matters most: with CPU-bound work every structure gains from
+$N=10^3$ ($S_p\approx2$, up to 4 at $N=10^6$). With memory-bound work, parallelism is up to 16$\times$ slower for
+small inputs and breaks even only at $N=10^4$ (HashSet, TreeSet) or $10^5$ (ArrayList, ArrayDeque); LinkedList
+never breaks even. H1 is only partially confirmed: LinkedList does suffer parallel slowdown, but the pointer-based
+sets, not the contiguous structures, show the largest speedups, because their sequential traversal is very slow;
+in absolute time the array-based structures remain the fastest.
+
+\noindent\textbf{RQ2.} Speedup grows up to the 4 physical cores and then depends on the workload, confirming H2:
+hyper-threads add at most 11\% (or reduce performance) for CPU-bound work, but up to 60\% for latency-bound
+traversals of HashSet and TreeSet, which reach $S_p=8.7$ with 8 threads. With one worker, the parallel machinery
+costs nothing measurable except for LinkedList (2.4$\times$ slower).
+
+\noindent\textbf{RQ3.} H3 is confirmed: global-lock wrappers lose 40--76\% of their throughput as soon as two
+threads compete and do not recover, whereas \texttt{ConcurrentHashMap.newKeySet()} and
+\texttt{ConcurrentSkipListSet} scale by 3.4--5.5$\times$ and outperform the wrappers by 5.1--13.5$\times$ at $T=8$.
+Without contention the advantage disappears (and reverses for the tree pair), and \texttt{CopyOnWriteArrayList}
+is unsuitable for a 20\% write ratio.
+
+\noindent\textbf{Future work.} Repeat the study on a many-core Linux server with pinned threads and
+fixed frequency; add energy measurements (e.g., RAPL), following the energy studies on
+collections~\cite{hasan2016,oliveira2019}; include primitive-specialized structures (e.g.,
+\texttt{int[]} streams, Eclipse Collections) to separate the effect of boxing; and vary the write ratio
+and key skew in W2.
+
+\medskip
+\noindent\textbf{Data availability.} Code, raw data and analysis scripts:
+\url{https://github.com/pacas6/ppc-java-collections-parallelism}.
+
+\noindent\textbf{Use of AI tools.} Gemini was used to brainstorm the collection taxonomy for the proposal.
+Claude (Anthropic) was used to help plan the study, scaffold the JMH benchmarks and analysis scripts,
+and draft and edit the text of this report. All code, data and text were reviewed by the author,
+who ran all experiments.
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+
+\end{document}

@@ -9,3 +9,4 @@ paper/*.bbl
 paper/*.blg
 paper/*.out
 .DS_Store
+dependency-reduced-pom.xml

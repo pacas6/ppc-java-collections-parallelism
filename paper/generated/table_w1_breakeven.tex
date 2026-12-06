@@ -1,0 +1,16 @@
+\begin{table}[t]
+\caption{Break-even size: smallest $N$ at which the parallel stream ($T=8$) is significantly faster than the sequential one (95\% CI of $S_p$ above 1 and $p_{\mathrm{Holm}}<0.05$).}
+\label{tab:breakeven}
+\footnotesize
+\begin{tabular}{lll}
+\toprule
+Structure & $Q_{low}$ & $Q_{high}$ \\
+\midrule
+ArrayList & $10^{5}$ & $10^{3}$ \\
+ArrayDeque & $10^{5}$ & $10^{3}$ \\
+HashSet & $10^{4}$ & $10^{3}$ \\
+TreeSet & $10^{4}$ & $10^{3}$ \\
+LinkedList & never ($\le 10^{6}$) & $10^{3}$ \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -6,10 +6,14 @@ Uso:
     python3 analysis/analyze.py results/w1.json
 
 Produz:
-    results/summary.csv                -> tabela completa (todas as configurações)
-    paper/figures/speedup_vs_n.pdf     -> curva de speedup vs N (por estrutura, LOW/HIGH)
-    paper/figures/boxplot_nmax.pdf     -> boxplots seq vs par para o maior N
-    paper/generated/table_w1.tex       -> tabela LaTeX (maior N) para incluir na página
+    results/summary_w1.csv                  -> tabela completa (todas as comparações seq vs par)
+    paper/figures/w1_speedup_vs_n.pdf       -> speedup vs N (T máximo), LOW/HIGH
+    paper/figures/w1_scalability.pdf        -> speedup vs T (N máximo), com reta ideal
+    paper/figures/w1_abs_times.pdf          -> tempo absoluto por elemento, seq vs par
+    paper/figures/w1_boxplot_nmax.pdf       -> boxplots seq vs par (N máximo)
+    paper/generated/table_w1.tex            -> S_p, IC, p, delta (N máximo, T máximo)
+    paper/generated/table_w1_scal.tex       -> S_p por T (N máximo)
+    paper/generated/table_w1_breakeven.tex  -> menor N em que o paralelo compensa
 
 Metodologia (inspirada em Oliveira et al., MSR'19, e Georges et al., OOPSLA'07):
   - amostras = todas as iterações de medição de todos os forks (3 x 10 = 30);
@@ -262,33 +266,189 @@ def latex_table(df, path, n_value, threads):
         f.write("\n".join(lines) + "\n")
 
 
+# ------------------------------------------------------- figuras novas (final)
+
+def plot_scalability(df, path, n_value):
+    """Speedup vs T (1,2,4,8) para um N fixo, com a reta ideal S_p = T."""
+    d = df[df["n"] == n_value]
+    ts = sorted(d["threads"].unique())
+    fig, axes = plt.subplots(1, 2, figsize=(3.4, 2.0), sharey=True)
+    for ax, wl in zip(axes, ["LOW", "HIGH"]):
+        sub = d[d["workload"] == wl]
+        ax.plot(ts, ts, color="#8a8984", linestyle=":", linewidth=0.9, label="ideal ($S_p=T$)")
+        ax.axhline(1.0, color="#55544f", linestyle="--", linewidth=0.8)
+        ax.axvline(4, color="#e4e3df", linewidth=0.8)
+        for st in STRUCT_ORDER:
+            s = sub[sub["structure"] == st].sort_values("threads")
+            if s.empty:
+                continue
+            yerr = np.vstack([s["speedup"] - s["speedup_ci_lo"], s["speedup_ci_hi"] - s["speedup"]])
+            ax.errorbar(s["threads"], s["speedup"], yerr=yerr, color=COLORS[st], marker=MARKERS[st],
+                        markersize=3.5, linewidth=1.2, capsize=1.5, elinewidth=0.7, label=st)
+        ax.set_xscale("log", base=2)
+        ax.set_xticks(ts)
+        ax.set_xticklabels([str(t) for t in ts])
+        ax.set_title(WORKLOAD_LABEL[wl], fontsize=7, color="#2b2a27")
+        ax.set_xlabel("Threads $T$", fontsize=7, color="#55544f")
+        style_axes(ax)
+    axes[0].set_ylabel(f"Speedup $S_p$ ($N$={n_value:,})", fontsize=7, color="#55544f")
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", ncol=3, fontsize=6, frameon=False,
+               bbox_to_anchor=(0.5, -0.08), handlelength=1.4, columnspacing=0.8)
+    fig.tight_layout(rect=(0, 0.13, 1, 1))
+    fig.savefig(path, bbox_inches="tight")
+    plt.close(fig)
+
+
+def plot_abs_times(df, path, n_value, threads):
+    """Tempo absoluto por elemento (ns): sequencial (círculo vazio) vs paralelo (cheio), ligados por uma linha."""
+    d = df[(df["n"] == n_value) & (df["threads"] == threads)]
+    fig, axes = plt.subplots(1, 2, figsize=(3.4, 2.0))
+    for ax, wl in zip(axes, ["LOW", "HIGH"]):
+        sub = d[d["workload"] == wl]
+        for i, st in enumerate(STRUCT_ORDER):
+            r = sub[sub["structure"] == st]
+            if r.empty:
+                continue
+            r = r.iloc[0]
+            seq_ns = r["seq_median_us"] * 1000.0 / n_value
+            par_ns = r["par_median_us"] * 1000.0 / n_value
+            ax.plot([i, i], [seq_ns, par_ns], color=COLORS[st], linewidth=1.2)
+            ax.plot(i, seq_ns, marker="o", markersize=5, markerfacecolor="white",
+                    markeredgecolor=COLORS[st], markeredgewidth=1.2, linestyle="none")
+            ax.plot(i, par_ns, marker="o", markersize=5, color=COLORS[st], linestyle="none")
+        ax.set_yscale("log")
+        from matplotlib.ticker import LogLocator, FuncFormatter, NullFormatter
+        ax.yaxis.set_major_locator(LogLocator(base=10, subs=(1.0, 2.0, 5.0)))
+        ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
+        ax.yaxis.set_minor_formatter(NullFormatter())
+        ax.set_xticks(range(len(STRUCT_ORDER)))
+        ax.set_xticklabels(STRUCT_ORDER, rotation=35, ha="right", fontsize=6)
+        ax.set_xlim(-0.6, len(STRUCT_ORDER) - 0.4)
+        ax.set_title(WORKLOAD_LABEL[wl], fontsize=7, color="#2b2a27")
+        style_axes(ax)
+    axes[0].set_ylabel(f"Time per element (ns), $N$={n_value:,}", fontsize=7, color="#55544f")
+    from matplotlib.lines import Line2D
+    legend = [Line2D([0], [0], marker="o", color="#55544f", markerfacecolor="white", linestyle="none", label="sequential"),
+              Line2D([0], [0], marker="o", color="#55544f", linestyle="none", label=f"parallel ($T$={threads})")]
+    fig.legend(handles=legend, loc="lower center", ncol=2, fontsize=6, frameon=False, bbox_to_anchor=(0.5, -0.06))
+    fig.tight_layout(rect=(0, 0.08, 1, 1))
+    fig.savefig(path, bbox_inches="tight")
+    plt.close(fig)
+
+
+def break_even(df, threads):
+    """Menor N em que o paralelo é significativamente mais rápido (S_p>1, IC inferior >1, p_Holm<0.05)."""
+    d = df[df["threads"] == threads]
+    rows = []
+    for wl in ["LOW", "HIGH"]:
+        for st in STRUCT_ORDER:
+            s = d[(d["workload"] == wl) & (d["structure"] == st)].sort_values("n")
+            ok = s[(s["speedup_ci_lo"] > 1.0) & (s["mwu_p_holm"] < 0.05)]
+            n_star = int(ok["n"].min()) if not ok.empty else None
+            sp_max = s.loc[s["n"].idxmax()]
+            rows.append({"workload": wl, "structure": st, "break_even_n": n_star,
+                         "speedup_at_nmax": float(sp_max["speedup"])})
+    return pd.DataFrame(rows)
+
+
+def latex_break_even(be, path, threads, n_max):
+    def fmt_n(v):
+        if v is None or (isinstance(v, float) and np.isnan(v)):
+            return r"never ($\le 10^{%d}$)" % int(round(np.log10(n_max)))
+        return r"$10^{%d}$" % int(round(np.log10(v)))
+    lines = [
+        r"\begin{table}[t]",
+        r"\caption{Break-even size: smallest $N$ at which the parallel stream ($T=" + str(threads) +
+        r"$) is significantly faster than the sequential one (95\% CI of $S_p$ above 1 and $p_{\mathrm{Holm}}<0.05$).}",
+        r"\label{tab:breakeven}",
+        r"\footnotesize",
+        r"\begin{tabular}{lll}",
+        r"\toprule",
+        r"Structure & $Q_{low}$ & $Q_{high}$ \\",
+        r"\midrule",
+    ]
+    for st in STRUCT_ORDER:
+        lo = be[(be["structure"] == st) & (be["workload"] == "LOW")]["break_even_n"].iloc[0]
+        hi = be[(be["structure"] == st) & (be["workload"] == "HIGH")]["break_even_n"].iloc[0]
+        lines.append(f"{st} & {fmt_n(lo)} & {fmt_n(hi)} \\\\")
+    lines += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
+    with open(path, "w") as f:
+        f.write("\n".join(lines) + "\n")
+
+
+def latex_scalability_table(df, path, n_value):
+    d = df[df["n"] == n_value]
+    ts = sorted(d["threads"].unique())
+    head = " & ".join([f"$T{{=}}{t}$" for t in ts])
+    lines = [
+        r"\begin{table}[t]",
+        r"\caption{W1 speedup $S_p$ (median ratio) per thread count at $N=" + f"{n_value:,}".replace(",", "{,}") +
+        r"$. Efficiency at $T{=}4$ is $S_p/4$.}",
+        r"\label{tab:scal}",
+        r"\footnotesize",
+        r"\setlength{\tabcolsep}{3pt}",
+        r"\begin{tabular}{ll" + "r" * len(ts) + "}",
+        r"\toprule",
+        r"Structure & $Q$ & " + head + r" \\",
+        r"\midrule",
+    ]
+    for wl in ["LOW", "HIGH"]:
+        for st in STRUCT_ORDER:
+            s = d[(d["workload"] == wl) & (d["structure"] == st)].set_index("threads")
+            vals = " & ".join([f"{s.loc[t, 'speedup']:.2f}" if t in s.index else "--" for t in ts])
+            lines.append(f"{st} & {wl.lower()} & {vals} \\\\")
+        if wl == "LOW":
+            lines.append(r"\midrule")
+    lines += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
+    with open(path, "w") as f:
+        f.write("\n".join(lines) + "\n")
+
+
 # -------------------------------------------------------------------- main
 
 def main():
     if len(sys.argv) < 2:
-        sys.exit("Uso: python3 analysis/analyze.py results/w1.json [threads]")
+        sys.exit("Uso: python3 analysis/analyze.py results/w1.json")
     src = sys.argv[1]
     rows = load_jmh(src)
     df = summarize(rows)
-    threads = int(sys.argv[2]) if len(sys.argv) > 2 else int(df["threads"].max())
+    t_max = int(df["threads"].max())
     n_max = int(df["n"].max())
 
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    for d in ("results", "paper/figures", "paper/generated"):
-        os.makedirs(os.path.join(root, d), exist_ok=True)
+    fig_dir = os.path.join(root, "paper", "figures")
+    gen_dir = os.path.join(root, "paper", "generated")
+    for d in (os.path.join(root, "results"), fig_dir, gen_dir):
+        os.makedirs(d, exist_ok=True)
 
-    df.to_csv(os.path.join(root, "results", "summary.csv"), index=False, float_format="%.6g")
-    plot_speedup(df, os.path.join(root, "paper", "figures", "speedup_vs_n.pdf"), threads)
-    plot_boxplots(rows, os.path.join(root, "paper", "figures", "boxplot_nmax.pdf"), n_max, threads)
-    latex_table(df, os.path.join(root, "paper", "generated", "table_w1.tex"), n_max, threads)
+    df.to_csv(os.path.join(root, "results", "summary_w1.csv"), index=False, float_format="%.6g")
+    plot_speedup(df, os.path.join(fig_dir, "w1_speedup_vs_n.pdf"), t_max)
+    plot_scalability(df, os.path.join(fig_dir, "w1_scalability.pdf"), n_max)
+    plot_abs_times(df, os.path.join(fig_dir, "w1_abs_times.pdf"), n_max, t_max)
+    plot_boxplots(rows, os.path.join(fig_dir, "w1_boxplot_nmax.pdf"), n_max, t_max)
+    latex_table(df, os.path.join(gen_dir, "table_w1.tex"), n_max, t_max)
+    latex_scalability_table(df, os.path.join(gen_dir, "table_w1_scal.tex"), n_max)
+    be = break_even(df, t_max)
+    latex_break_even(be, os.path.join(gen_dir, "table_w1_breakeven.tex"), t_max, n_max)
 
-    pd.set_option("display.width", 200)
+    pd.set_option("display.width", 220)
     cols = ["structure", "n", "workload", "seq_median_us", "par_median_us", "speedup",
-            "speedup_ci_lo", "speedup_ci_hi", "mwu_p_holm", "cliffs_delta", "delta_magnitude"]
-    print(df[cols].to_string(index=False, float_format=lambda x: f"{x:.3g}"))
+            "speedup_ci_lo", "speedup_ci_hi", "mwu_p_holm", "cliffs_delta"]
+    print(f"=== W1, T={t_max}, todos os N ===")
+    print(df[df["threads"] == t_max][cols].to_string(index=False, float_format=lambda x: f"{x:.3g}"))
+    print(f"\n=== W1, speedup por T, N={n_max:,} ===")
+    piv = df[df["n"] == n_max].pivot_table(index=["workload", "structure"], columns="threads",
+                                          values="speedup", observed=True)
+    print(piv.to_string(float_format=lambda x: f"{x:.2f}"))
+    print(f"\n=== Break-even (T={t_max}) ===")
+    print(be.to_string(index=False))
     nonnormal = ((df["shapiro_p_seq"] < 0.05) | (df["shapiro_p_par"] < 0.05)).sum()
-    print(f"\nShapiro-Wilk: {nonnormal}/{len(df)} configurações com pelo menos uma amostra não normal (p<0.05).")
-    print("Ficheiros gerados: results/summary.csv, paper/figures/*.pdf, paper/generated/table_w1.tex")
+    nsig = (df["mwu_p_holm"] < 0.05).sum()
+    print(f"\nShapiro-Wilk: {nonnormal}/{len(df)} comparações com pelo menos uma amostra não normal (p<0.05).")
+    print(f"Mann-Whitney (Holm): {nsig}/{len(df)} comparações significativas (p<0.05).")
+    print(f"|Cliff's delta| >= 0.474 (large): {(df['cliffs_delta'].abs() >= 0.474).sum()}/{len(df)}.")
+    print("Ficheiros: results/summary_w1.csv, paper/figures/w1_*.pdf, paper/generated/table_w1*.tex")
 
 
 if __name__ == "__main__":

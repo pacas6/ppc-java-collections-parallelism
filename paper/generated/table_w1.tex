@@ -1,0 +1,23 @@
+\begin{table}[t]
+\caption{W1, $N=1{,}000{,}000$, $T=8$: speedup (median ratio, 95\% bootstrap CI), Mann-Whitney U $p$ (Holm-adjusted) and Cliff's $\delta$ ($\delta>0$: parallel faster). 30 samples per side.}
+\label{tab:w1}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llrrr}
+\toprule
+Structure & $Q$ & $S_p$ [95\% CI] & $p_{\mathrm{Holm}}$ & $\delta$ \\
+\midrule
+ArrayList & low & 2.42 [2.36, 2.48] & $<$0.001 & +1.00 \\
+ArrayDeque & low & 2.46 [2.37, 2.50] & $<$0.001 & +1.00 \\
+HashSet & low & 7.95 [7.84, 8.13] & $<$0.001 & +1.00 \\
+TreeSet & low & 8.68 [8.49, 8.91] & $<$0.001 & +1.00 \\
+LinkedList & low & 0.58 [0.50, 0.61] & $<$0.001 & -1.00 \\
+\midrule
+ArrayList & high & 2.89 [2.86, 3.15] & $<$0.001 & +1.00 \\
+ArrayDeque & high & 2.86 [2.82, 3.11] & $<$0.001 & +1.00 \\
+HashSet & high & 3.98 [3.66, 4.11] & $<$0.001 & +1.00 \\
+TreeSet & high & 3.65 [3.45, 3.85] & $<$0.001 & +1.00 \\
+LinkedList & high & 2.89 [2.86, 3.45] & $<$0.001 & +1.00 \\
+\bottomrule
+\end{tabular}
+\end{table}

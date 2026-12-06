@@ -1,0 +1,23 @@
+\begin{table}[t]
+\caption{W1 speedup $S_p$ (median ratio) per thread count at $N=1{,}000{,}000$. Efficiency at $T{=}4$ is $S_p/4$.}
+\label{tab:scal}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llrrrr}
+\toprule
+Structure & $Q$ & $T{=}1$ & $T{=}2$ & $T{=}4$ & $T{=}8$ \\
+\midrule
+ArrayList & low & 0.92 & 1.57 & 2.11 & 2.42 \\
+ArrayDeque & low & 1.00 & 1.68 & 2.26 & 2.46 \\
+HashSet & low & 0.98 & 1.97 & 6.35 & 7.95 \\
+TreeSet & low & 1.01 & 1.88 & 5.43 & 8.68 \\
+LinkedList & low & 0.42 & 0.42 & 0.54 & 0.58 \\
+\midrule
+ArrayList & high & 1.03 & 2.00 & 3.20 & 2.89 \\
+ArrayDeque & high & 1.01 & 1.92 & 2.90 & 2.86 \\
+HashSet & high & 0.99 & 1.99 & 3.66 & 3.98 \\
+TreeSet & high & 0.98 & 1.86 & 3.28 & 3.65 \\
+LinkedList & high & 0.97 & 1.42 & 2.66 & 2.89 \\
+\bottomrule
+\end{tabular}
+\end{table}
