@@ -1,0 +1,917 @@
+# JMH version: 1.37
+# VM version: JDK 21.0.5, OpenJDK 64-Bit Server VM, 21.0.5+11-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xms4G -Xmx4G -XX:+UseG1GC
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 10 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 8 threads, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: pt.ulisboa.fc.ppc.w2.W2Mutation.mixed
+# Parameters: (n = 10000, structure = SyncHashSet, writePercent = 20)
+
+# Run progress: 0,00% complete, ETA 00:09:00
+# Fork: 1 of 3
+# Warmup Iteration   1: 6966,506 ops/ms
+# Warmup Iteration   2: 7474,240 ops/ms
+# Warmup Iteration   3: 8305,428 ops/ms
+# Warmup Iteration   4: 8309,264 ops/ms
+# Warmup Iteration   5: 8849,752 ops/ms
+Iteration   1: 9159,734 ops/ms
+Iteration   2: 8951,972 ops/ms
+Iteration   3: 8818,602 ops/ms
+Iteration   4: 8296,419 ops/ms
+Iteration   5: 7920,345 ops/ms
+Iteration   6: 8124,659 ops/ms
+Iteration   7: 9061,913 ops/ms
+Iteration   8: 7988,393 ops/ms
+Iteration   9: 8031,654 ops/ms
+Iteration  10: 8246,950 ops/ms
+
+# Run progress: 2,78% complete, ETA 00:09:06
+# Fork: 2 of 3
+# Warmup Iteration   1: 6985,694 ops/ms
+# Warmup Iteration   2: 8597,764 ops/ms
+# Warmup Iteration   3: 8077,661 ops/ms
+# Warmup Iteration   4: 8268,952 ops/ms
+# Warmup Iteration   5: 7969,157 ops/ms
+Iteration   1: 7983,243 ops/ms
+Iteration   2: 8928,807 ops/ms
+Iteration   3: 7832,954 ops/ms
+Iteration   4: 7879,306 ops/ms
+Iteration   5: 8152,455 ops/ms
+Iteration   6: 8165,968 ops/ms
+Iteration   7: 7930,729 ops/ms
+Iteration   8: 7581,539 ops/ms
+Iteration   9: 7913,735 ops/ms
+Iteration  10: 8180,762 ops/ms
+
+# Run progress: 5,56% complete, ETA 00:08:50
+# Fork: 3 of 3
+# Warmup Iteration   1: 6703,310 ops/ms
+# Warmup Iteration   2: 8333,335 ops/ms
+# Warmup Iteration   3: 8092,221 ops/ms
+# Warmup Iteration   4: 8004,226 ops/ms
+# Warmup Iteration   5: 9341,026 ops/ms
+Iteration   1: 7862,725 ops/ms
+Iteration   2: 7591,138 ops/ms
+Iteration   3: 7757,008 ops/ms
+Iteration   4: 7881,973 ops/ms
+Iteration   5: 9054,191 ops/ms
+Iteration   6: 8178,305 ops/ms
+Iteration   7: 7830,975 ops/ms
+Iteration   8: 8537,035 ops/ms
+Iteration   9: 9078,332 ops/ms
+Iteration  10: 9028,685 ops/ms
+
+
+Result "pt.ulisboa.fc.ppc.w2.W2Mutation.mixed":
+  8265,017 ±(99.9%) 333,599 ops/ms [Average]
+  (min, avg, max) = (7581,539, 8265,017, 9159,734), stdev = 499,316
+  CI (99.9%): [7931,418, 8598,616] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.5, OpenJDK 64-Bit Server VM, 21.0.5+11-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xms4G -Xmx4G -XX:+UseG1GC
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 10 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 8 threads, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: pt.ulisboa.fc.ppc.w2.W2Mutation.mixed
+# Parameters: (n = 10000, structure = ConcurrentHashSet, writePercent = 20)
+
+# Run progress: 8,33% complete, ETA 00:08:35
+# Fork: 1 of 3
+# Warmup Iteration   1: 84586,738 ops/ms
+# Warmup Iteration   2: 81636,477 ops/ms
+# Warmup Iteration   3: 107314,980 ops/ms
+# Warmup Iteration   4: 108214,892 ops/ms
+# Warmup Iteration   5: 107631,466 ops/ms
+Iteration   1: 107331,016 ops/ms
+Iteration   2: 105271,276 ops/ms
+Iteration   3: 110941,893 ops/ms
+Iteration   4: 103425,009 ops/ms
+Iteration   5: 112890,910 ops/ms
+Iteration   6: 84931,909 ops/ms
+Iteration   7: 109567,516 ops/ms
+Iteration   8: 111391,378 ops/ms
+Iteration   9: 104308,074 ops/ms
+Iteration  10: 105592,788 ops/ms
+
+# Run progress: 11,11% complete, ETA 00:08:20
+# Fork: 2 of 3
+# Warmup Iteration   1: 82700,335 ops/ms
+# Warmup Iteration   2: 83098,594 ops/ms
+# Warmup Iteration   3: 105460,139 ops/ms
+# Warmup Iteration   4: 111648,027 ops/ms
+# Warmup Iteration   5: 111157,796 ops/ms
+Iteration   1: 107721,675 ops/ms
+Iteration   2: 78236,404 ops/ms
+Iteration   3: 110003,010 ops/ms
+Iteration   4: 112233,780 ops/ms
+Iteration   5: 111756,662 ops/ms
+Iteration   6: 89590,019 ops/ms
+Iteration   7: 113838,248 ops/ms
+Iteration   8: 114563,652 ops/ms
+Iteration   9: 112952,307 ops/ms
+Iteration  10: 112508,772 ops/ms
+
+# Run progress: 13,89% complete, ETA 00:08:05
+# Fork: 3 of 3
+# Warmup Iteration   1: 75948,458 ops/ms
+# Warmup Iteration   2: 79044,722 ops/ms
+# Warmup Iteration   3: 90176,347 ops/ms
+# Warmup Iteration   4: 98919,792 ops/ms
+# Warmup Iteration   5: 112472,150 ops/ms
+Iteration   1: 111400,918 ops/ms
+Iteration   2: 88865,239 ops/ms
+Iteration   3: 109080,666 ops/ms
+Iteration   4: 99977,612 ops/ms
+Iteration   5: 108458,196 ops/ms
+Iteration   6: 110389,914 ops/ms
+Iteration   7: 108674,654 ops/ms
+Iteration   8: 98527,417 ops/ms
+Iteration   9: 97259,366 ops/ms
+Iteration  10: 103112,398 ops/ms
+
+
+Result "pt.ulisboa.fc.ppc.w2.W2Mutation.mixed":
+  105160,089 ±(99.9%) 6136,542 ops/ms [Average]
+  (min, avg, max) = (78236,404, 105160,089, 114563,652), stdev = 9184,888
+  CI (99.9%): [99023,547, 111296,631] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.5, OpenJDK 64-Bit Server VM, 21.0.5+11-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xms4G -Xmx4G -XX:+UseG1GC
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 10 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 8 threads, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: pt.ulisboa.fc.ppc.w2.W2Mutation.mixed
+# Parameters: (n = 10000, structure = SyncTreeSet, writePercent = 20)
+
+# Run progress: 16,67% complete, ETA 00:07:49
+# Fork: 1 of 3
+# Warmup Iteration   1: 2352,886 ops/ms
+# Warmup Iteration   2: 2322,940 ops/ms
+# Warmup Iteration   3: 2432,569 ops/ms
+# Warmup Iteration   4: 2333,657 ops/ms
+# Warmup Iteration   5: 2500,259 ops/ms
+Iteration   1: 2325,473 ops/ms
+Iteration   2: 2385,708 ops/ms
+Iteration   3: 2374,328 ops/ms
+Iteration   4: 2251,316 ops/ms
+Iteration   5: 2537,675 ops/ms
+Iteration   6: 2320,370 ops/ms
+Iteration   7: 2353,020 ops/ms
+Iteration   8: 2263,935 ops/ms
+Iteration   9: 2285,087 ops/ms
+Iteration  10: 2358,450 ops/ms
+
+# Run progress: 19,44% complete, ETA 00:07:33
+# Fork: 2 of 3
+# Warmup Iteration   1: 2295,522 ops/ms
+# Warmup Iteration   2: 2318,624 ops/ms
+# Warmup Iteration   3: 2311,586 ops/ms
+# Warmup Iteration   4: 2287,419 ops/ms
+# Warmup Iteration   5: 2392,808 ops/ms
+Iteration   1: 2322,257 ops/ms
+Iteration   2: 2334,034 ops/ms
+Iteration   3: 2236,837 ops/ms
+Iteration   4: 2176,328 ops/ms
+Iteration   5: 2335,098 ops/ms
+Iteration   6: 2283,885 ops/ms
+Iteration   7: 2252,579 ops/ms
+Iteration   8: 2290,383 ops/ms
+Iteration   9: 2333,443 ops/ms
+Iteration  10: 2300,151 ops/ms
+
+# Run progress: 22,22% complete, ETA 00:07:17
+# Fork: 3 of 3
+# Warmup Iteration   1: 2315,988 ops/ms
+# Warmup Iteration   2: 2356,759 ops/ms
+# Warmup Iteration   3: 2403,606 ops/ms
+# Warmup Iteration   4: 2415,517 ops/ms
+# Warmup Iteration   5: 2428,543 ops/ms
+Iteration   1: 2386,138 ops/ms
+Iteration   2: 2370,053 ops/ms
+Iteration   3: 2372,361 ops/ms
+Iteration   4: 2379,518 ops/ms
+Iteration   5: 2486,556 ops/ms
+Iteration   6: 2382,506 ops/ms
+Iteration   7: 2388,592 ops/ms
+Iteration   8: 2361,452 ops/ms
+Iteration   9: 2390,010 ops/ms
+Iteration  10: 2348,625 ops/ms
+
+
+Result "pt.ulisboa.fc.ppc.w2.W2Mutation.mixed":
+  2339,539 ±(99.9%) 47,587 ops/ms [Average]
+  (min, avg, max) = (2176,328, 2339,539, 2537,675), stdev = 71,226
+  CI (99.9%): [2291,952, 2387,126] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.5, OpenJDK 64-Bit Server VM, 21.0.5+11-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xms4G -Xmx4G -XX:+UseG1GC
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 10 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 8 threads, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: pt.ulisboa.fc.ppc.w2.W2Mutation.mixed
+# Parameters: (n = 10000, structure = ConcurrentSkipListSet, writePercent = 20)
+
+# Run progress: 25,00% complete, ETA 00:07:01
+# Fork: 1 of 3
+# Warmup Iteration   1: 11006,756 ops/ms
+# Warmup Iteration   2: 14308,432 ops/ms
+# Warmup Iteration   3: 14465,119 ops/ms
+# Warmup Iteration   4: 13733,818 ops/ms
+# Warmup Iteration   5: 13214,924 ops/ms
+Iteration   1: 13872,886 ops/ms
+Iteration   2: 13841,415 ops/ms
+Iteration   3: 13903,147 ops/ms
+Iteration   4: 13862,403 ops/ms
+Iteration   5: 13412,261 ops/ms
+Iteration   6: 12525,844 ops/ms
+Iteration   7: 12611,985 ops/ms
+Iteration   8: 14461,945 ops/ms
+Iteration   9: 14463,371 ops/ms
+Iteration  10: 14384,068 ops/ms
+
+# Run progress: 27,78% complete, ETA 00:06:46
+# Fork: 2 of 3
+# Warmup Iteration   1: 9524,464 ops/ms
+# Warmup Iteration   2: 13506,629 ops/ms
+# Warmup Iteration   3: 13553,158 ops/ms
+# Warmup Iteration   4: 13387,525 ops/ms
+# Warmup Iteration   5: 12674,640 ops/ms
+Iteration   1: 13290,754 ops/ms
+Iteration   2: 13296,911 ops/ms
+Iteration   3: 13310,506 ops/ms
+Iteration   4: 13327,632 ops/ms
+Iteration   5: 13335,910 ops/ms
+Iteration   6: 13271,449 ops/ms
+Iteration   7: 13348,552 ops/ms
+Iteration   8: 13741,264 ops/ms
+Iteration   9: 13905,892 ops/ms
+Iteration  10: 13922,855 ops/ms
+
+# Run progress: 30,56% complete, ETA 00:06:31
+# Fork: 3 of 3
+# Warmup Iteration   1: 8938,228 ops/ms
+# Warmup Iteration   2: 13821,005 ops/ms
+# Warmup Iteration   3: 13672,407 ops/ms
+# Warmup Iteration   4: 13101,131 ops/ms
+# Warmup Iteration   5: 12552,218 ops/ms
+Iteration   1: 13135,071 ops/ms
+Iteration   2: 13215,399 ops/ms
+Iteration   3: 13242,151 ops/ms
+Iteration   4: 11967,715 ops/ms
+Iteration   5: 12941,767 ops/ms
+Iteration   6: 12772,134 ops/ms
+Iteration   7: 13322,273 ops/ms
+Iteration   8: 13742,073 ops/ms
+Iteration   9: 13988,468 ops/ms
+Iteration  10: 13881,149 ops/ms
+
+
+Result "pt.ulisboa.fc.ppc.w2.W2Mutation.mixed":
+  13476,642 ±(99.9%) 382,635 ops/ms [Average]
+  (min, avg, max) = (11967,715, 13476,642, 14463,371), stdev = 572,709
+  CI (99.9%): [13094,007, 13859,276] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.5, OpenJDK 64-Bit Server VM, 21.0.5+11-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xms4G -Xmx4G -XX:+UseG1GC
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 10 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 8 threads, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: pt.ulisboa.fc.ppc.w2.W2Mutation.mixed
+# Parameters: (n = 10000, structure = SyncArrayList, writePercent = 20)
+
+# Run progress: 33,33% complete, ETA 00:06:15
+# Fork: 1 of 3
+# Warmup Iteration   1: 8478,037 ops/ms
+# Warmup Iteration   2: 8410,331 ops/ms
+# Warmup Iteration   3: 9682,053 ops/ms
+# Warmup Iteration   4: 13091,636 ops/ms
+# Warmup Iteration   5: 9306,058 ops/ms
+Iteration   1: 9390,367 ops/ms
+Iteration   2: 9241,249 ops/ms
+Iteration   3: 9389,756 ops/ms
+Iteration   4: 11443,779 ops/ms
+Iteration   5: 11624,701 ops/ms
+Iteration   6: 8826,688 ops/ms
+Iteration   7: 9409,396 ops/ms
+Iteration   8: 8821,885 ops/ms
+Iteration   9: 9223,156 ops/ms
+Iteration  10: 8675,234 ops/ms
+
+# Run progress: 36,11% complete, ETA 00:05:59
+# Fork: 2 of 3
+# Warmup Iteration   1: 12361,350 ops/ms
+# Warmup Iteration   2: 11308,911 ops/ms
+# Warmup Iteration   3: 9374,266 ops/ms
+# Warmup Iteration   4: 9074,550 ops/ms
+# Warmup Iteration   5: 9343,195 ops/ms
+Iteration   1: 9498,284 ops/ms
+Iteration   2: 9595,919 ops/ms
+Iteration   3: 13116,227 ops/ms
+Iteration   4: 9229,305 ops/ms
+Iteration   5: 9218,835 ops/ms
+Iteration   6: 9349,713 ops/ms
+Iteration   7: 9224,620 ops/ms
+Iteration   8: 12779,107 ops/ms
+Iteration   9: 9344,100 ops/ms
+Iteration  10: 9190,857 ops/ms
+
+# Run progress: 38,89% complete, ETA 00:05:43
+# Fork: 3 of 3
+# Warmup Iteration   1: 11450,294 ops/ms
+# Warmup Iteration   2: 11455,984 ops/ms
+# Warmup Iteration   3: 9395,952 ops/ms
+# Warmup Iteration   4: 9508,798 ops/ms
+# Warmup Iteration   5: 9395,557 ops/ms
+Iteration   1: 9520,723 ops/ms
+Iteration   2: 9243,375 ops/ms
+Iteration   3: 9185,478 ops/ms
+Iteration   4: 9003,910 ops/ms
+Iteration   5: 9267,430 ops/ms
+Iteration   6: 9365,920 ops/ms
+Iteration   7: 9406,361 ops/ms
+Iteration   8: 11267,659 ops/ms
+Iteration   9: 12692,443 ops/ms
+Iteration  10: 8704,376 ops/ms
+
+
+Result "pt.ulisboa.fc.ppc.w2.W2Mutation.mixed":
+  9808,362 ±(99.9%) 840,175 ops/ms [Average]
+  (min, avg, max) = (8675,234, 9808,362, 13116,227), stdev = 1257,534
+  CI (99.9%): [8968,187, 10648,536] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.5, OpenJDK 64-Bit Server VM, 21.0.5+11-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xms4G -Xmx4G -XX:+UseG1GC
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 10 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 8 threads, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: pt.ulisboa.fc.ppc.w2.W2Mutation.mixed
+# Parameters: (n = 10000, structure = CopyOnWriteArrayList, writePercent = 20)
+
+# Run progress: 41,67% complete, ETA 00:05:28
+# Fork: 1 of 3
+# Warmup Iteration   1: 270,624 ops/ms
+# Warmup Iteration   2: 546,886 ops/ms
+# Warmup Iteration   3: 790,322 ops/ms
+# Warmup Iteration   4: 798,964 ops/ms
+# Warmup Iteration   5: 813,936 ops/ms
+Iteration   1: 789,103 ops/ms
+Iteration   2: 810,378 ops/ms
+Iteration   3: 805,101 ops/ms
+Iteration   4: 808,655 ops/ms
+Iteration   5: 800,032 ops/ms
+Iteration   6: 793,777 ops/ms
+Iteration   7: 793,945 ops/ms
+Iteration   8: 802,117 ops/ms
+Iteration   9: 800,381 ops/ms
+Iteration  10: 813,517 ops/ms
+
+# Run progress: 44,44% complete, ETA 00:05:12
+# Fork: 2 of 3
+# Warmup Iteration   1: 265,753 ops/ms
+# Warmup Iteration   2: 533,406 ops/ms
+# Warmup Iteration   3: 788,411 ops/ms
+# Warmup Iteration   4: 803,389 ops/ms
+# Warmup Iteration   5: 803,972 ops/ms
+Iteration   1: 800,951 ops/ms
+Iteration   2: 815,637 ops/ms
+Iteration   3: 794,558 ops/ms
+Iteration   4: 802,731 ops/ms
+Iteration   5: 800,389 ops/ms
+Iteration   6: 814,437 ops/ms
+Iteration   7: 807,023 ops/ms
+Iteration   8: 803,297 ops/ms
+Iteration   9: 802,599 ops/ms
+Iteration  10: 812,130 ops/ms
+
+# Run progress: 47,22% complete, ETA 00:04:56
+# Fork: 3 of 3
+# Warmup Iteration   1: 267,543 ops/ms
+# Warmup Iteration   2: 521,100 ops/ms
+# Warmup Iteration   3: 808,490 ops/ms
+# Warmup Iteration   4: 798,681 ops/ms
+# Warmup Iteration   5: 802,530 ops/ms
+Iteration   1: 814,156 ops/ms
+Iteration   2: 802,475 ops/ms
+Iteration   3: 804,351 ops/ms
+Iteration   4: 798,733 ops/ms
+Iteration   5: 807,176 ops/ms
+Iteration   6: 805,190 ops/ms
+Iteration   7: 800,841 ops/ms
+Iteration   8: 813,523 ops/ms
+Iteration   9: 821,412 ops/ms
+Iteration  10: 802,292 ops/ms
+
+
+Result "pt.ulisboa.fc.ppc.w2.W2Mutation.mixed":
+  804,697 ±(99.9%) 4,941 ops/ms [Average]
+  (min, avg, max) = (789,103, 804,697, 821,412), stdev = 7,396
+  CI (99.9%): [799,756, 809,638] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.5, OpenJDK 64-Bit Server VM, 21.0.5+11-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xms4G -Xmx4G -XX:+UseG1GC
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 10 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 8 threads, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: pt.ulisboa.fc.ppc.w2.W2Mutation.mixed
+# Parameters: (n = 100000, structure = SyncHashSet, writePercent = 20)
+
+# Run progress: 50,00% complete, ETA 00:04:41
+# Fork: 1 of 3
+# Warmup Iteration   1: 5648,996 ops/ms
+# Warmup Iteration   2: 5452,445 ops/ms
+# Warmup Iteration   3: 5859,665 ops/ms
+# Warmup Iteration   4: 6145,609 ops/ms
+# Warmup Iteration   5: 6508,602 ops/ms
+Iteration   1: 6747,945 ops/ms
+Iteration   2: 6442,852 ops/ms
+Iteration   3: 6493,083 ops/ms
+Iteration   4: 6422,842 ops/ms
+Iteration   5: 6493,921 ops/ms
+Iteration   6: 6249,195 ops/ms
+Iteration   7: 6207,787 ops/ms
+Iteration   8: 6465,050 ops/ms
+Iteration   9: 6285,930 ops/ms
+Iteration  10: 5888,457 ops/ms
+
+# Run progress: 52,78% complete, ETA 00:04:25
+# Fork: 2 of 3
+# Warmup Iteration   1: 5412,511 ops/ms
+# Warmup Iteration   2: 5353,859 ops/ms
+# Warmup Iteration   3: 5817,148 ops/ms
+# Warmup Iteration   4: 6224,965 ops/ms
+# Warmup Iteration   5: 5986,104 ops/ms
+Iteration   1: 6422,264 ops/ms
+Iteration   2: 6183,080 ops/ms
+Iteration   3: 6156,836 ops/ms
+Iteration   4: 6228,271 ops/ms
+Iteration   5: 6531,427 ops/ms
+Iteration   6: 6215,910 ops/ms
+Iteration   7: 6366,292 ops/ms
+Iteration   8: 6485,524 ops/ms
+Iteration   9: 6225,825 ops/ms
+Iteration  10: 6245,664 ops/ms
+
+# Run progress: 55,56% complete, ETA 00:04:10
+# Fork: 3 of 3
+# Warmup Iteration   1: 5714,314 ops/ms
+# Warmup Iteration   2: 5530,063 ops/ms
+# Warmup Iteration   3: 6304,620 ops/ms
+# Warmup Iteration   4: 6231,295 ops/ms
+# Warmup Iteration   5: 6634,871 ops/ms
+Iteration   1: 6749,993 ops/ms
+Iteration   2: 6357,548 ops/ms
+Iteration   3: 6269,587 ops/ms
+Iteration   4: 6295,543 ops/ms
+Iteration   5: 6525,582 ops/ms
+Iteration   6: 6501,592 ops/ms
+Iteration   7: 6266,642 ops/ms
+Iteration   8: 6139,680 ops/ms
+Iteration   9: 6275,371 ops/ms
+Iteration  10: 6266,034 ops/ms
+
+
+Result "pt.ulisboa.fc.ppc.w2.W2Mutation.mixed":
+  6346,857 ±(99.9%) 120,418 ops/ms [Average]
+  (min, avg, max) = (5888,457, 6346,857, 6749,993), stdev = 180,236
+  CI (99.9%): [6226,439, 6467,276] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.5, OpenJDK 64-Bit Server VM, 21.0.5+11-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xms4G -Xmx4G -XX:+UseG1GC
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 10 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 8 threads, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: pt.ulisboa.fc.ppc.w2.W2Mutation.mixed
+# Parameters: (n = 100000, structure = ConcurrentHashSet, writePercent = 20)
+
+# Run progress: 58,33% complete, ETA 00:03:54
+# Fork: 1 of 3
+# Warmup Iteration   1: 69992,778 ops/ms
+# Warmup Iteration   2: 69125,195 ops/ms
+# Warmup Iteration   3: 60995,170 ops/ms
+# Warmup Iteration   4: 86709,712 ops/ms
+# Warmup Iteration   5: 72187,034 ops/ms
+Iteration   1: 89144,232 ops/ms
+Iteration   2: 89994,700 ops/ms
+Iteration   3: 86097,012 ops/ms
+Iteration   4: 88651,519 ops/ms
+Iteration   5: 83946,394 ops/ms
+Iteration   6: 84892,754 ops/ms
+Iteration   7: 87340,463 ops/ms
+Iteration   8: 80593,360 ops/ms
+Iteration   9: 86768,386 ops/ms
+Iteration  10: 81165,723 ops/ms
+
+# Run progress: 61,11% complete, ETA 00:03:39
+# Fork: 2 of 3
+# Warmup Iteration   1: 68526,127 ops/ms
+# Warmup Iteration   2: 69224,420 ops/ms
+# Warmup Iteration   3: 75979,407 ops/ms
+# Warmup Iteration   4: 87874,567 ops/ms
+# Warmup Iteration   5: 89193,224 ops/ms
+Iteration   1: 88036,278 ops/ms
+Iteration   2: 89236,386 ops/ms
+Iteration   3: 84845,579 ops/ms
+Iteration   4: 82562,134 ops/ms
+Iteration   5: 87142,429 ops/ms
+Iteration   6: 83264,386 ops/ms
+Iteration   7: 86236,900 ops/ms
+Iteration   8: 79285,133 ops/ms
+Iteration   9: 81846,059 ops/ms
+Iteration  10: 81936,897 ops/ms
+
+# Run progress: 63,89% complete, ETA 00:03:23
+# Fork: 3 of 3
+# Warmup Iteration   1: 67701,318 ops/ms
+# Warmup Iteration   2: 65906,823 ops/ms
+# Warmup Iteration   3: 69585,589 ops/ms
+# Warmup Iteration   4: 90174,623 ops/ms
+# Warmup Iteration   5: 86750,492 ops/ms
+Iteration   1: 87393,723 ops/ms
+Iteration   2: 87520,643 ops/ms
+Iteration   3: 71593,127 ops/ms
+Iteration   4: 85293,542 ops/ms
+Iteration   5: 84152,198 ops/ms
+Iteration   6: 83611,730 ops/ms
+Iteration   7: 86107,262 ops/ms
+Iteration   8: 81748,385 ops/ms
+Iteration   9: 86389,822 ops/ms
+Iteration  10: 67943,141 ops/ms
+
+
+Result "pt.ulisboa.fc.ppc.w2.W2Mutation.mixed":
+  84158,010 ±(99.9%) 3217,864 ops/ms [Average]
+  (min, avg, max) = (67943,141, 84158,010, 89994,700), stdev = 4816,348
+  CI (99.9%): [80940,146, 87375,874] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.5, OpenJDK 64-Bit Server VM, 21.0.5+11-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xms4G -Xmx4G -XX:+UseG1GC
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 10 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 8 threads, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: pt.ulisboa.fc.ppc.w2.W2Mutation.mixed
+# Parameters: (n = 100000, structure = SyncTreeSet, writePercent = 20)
+
+# Run progress: 66,67% complete, ETA 00:03:08
+# Fork: 1 of 3
+# Warmup Iteration   1: 1363,748 ops/ms
+# Warmup Iteration   2: 1416,588 ops/ms
+# Warmup Iteration   3: 1361,110 ops/ms
+# Warmup Iteration   4: 1427,093 ops/ms
+# Warmup Iteration   5: 1407,349 ops/ms
+Iteration   1: 1545,842 ops/ms
+Iteration   2: 1411,960 ops/ms
+Iteration   3: 1472,100 ops/ms
+Iteration   4: 1450,759 ops/ms
+Iteration   5: 1460,267 ops/ms
+Iteration   6: 1441,432 ops/ms
+Iteration   7: 1625,605 ops/ms
+Iteration   8: 1403,401 ops/ms
+Iteration   9: 1396,707 ops/ms
+Iteration  10: 1374,852 ops/ms
+
+# Run progress: 69,44% complete, ETA 00:02:53
+# Fork: 2 of 3
+# Warmup Iteration   1: 1388,940 ops/ms
+# Warmup Iteration   2: 1393,769 ops/ms
+# Warmup Iteration   3: 1372,625 ops/ms
+# Warmup Iteration   4: 1343,782 ops/ms
+# Warmup Iteration   5: 1430,948 ops/ms
+Iteration   1: 1476,084 ops/ms
+Iteration   2: 1451,257 ops/ms
+Iteration   3: 1417,065 ops/ms
+Iteration   4: 1430,401 ops/ms
+Iteration   5: 1432,825 ops/ms
+Iteration   6: 1433,227 ops/ms
+Iteration   7: 1567,835 ops/ms
+Iteration   8: 1449,816 ops/ms
+Iteration   9: 1440,936 ops/ms
+Iteration  10: 1457,355 ops/ms
+
+# Run progress: 72,22% complete, ETA 00:02:37
+# Fork: 3 of 3
+# Warmup Iteration   1: 1398,811 ops/ms
+# Warmup Iteration   2: 1405,300 ops/ms
+# Warmup Iteration   3: 1369,318 ops/ms
+# Warmup Iteration   4: 1439,085 ops/ms
+# Warmup Iteration   5: 1416,013 ops/ms
+Iteration   1: 1526,635 ops/ms
+Iteration   2: 1440,405 ops/ms
+Iteration   3: 1434,720 ops/ms
+Iteration   4: 1448,119 ops/ms
+Iteration   5: 1433,976 ops/ms
+Iteration   6: 1372,505 ops/ms
+Iteration   7: 1553,452 ops/ms
+Iteration   8: 1455,013 ops/ms
+Iteration   9: 1456,440 ops/ms
+Iteration  10: 1450,118 ops/ms
+
+
+Result "pt.ulisboa.fc.ppc.w2.W2Mutation.mixed":
+  1457,037 ±(99.9%) 37,486 ops/ms [Average]
+  (min, avg, max) = (1372,505, 1457,037, 1625,605), stdev = 56,107
+  CI (99.9%): [1419,551, 1494,523] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.5, OpenJDK 64-Bit Server VM, 21.0.5+11-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xms4G -Xmx4G -XX:+UseG1GC
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 10 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 8 threads, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: pt.ulisboa.fc.ppc.w2.W2Mutation.mixed
+# Parameters: (n = 100000, structure = ConcurrentSkipListSet, writePercent = 20)
+
+# Run progress: 75,00% complete, ETA 00:02:22
+# Fork: 1 of 3
+# Warmup Iteration   1: 6478,953 ops/ms
+# Warmup Iteration   2: 8085,458 ops/ms
+# Warmup Iteration   3: 7875,916 ops/ms
+# Warmup Iteration   4: 7852,373 ops/ms
+# Warmup Iteration   5: 7990,994 ops/ms
+Iteration   1: 7726,169 ops/ms
+Iteration   2: 7555,544 ops/ms
+Iteration   3: 7562,766 ops/ms
+Iteration   4: 7420,920 ops/ms
+Iteration   5: 7456,165 ops/ms
+Iteration   6: 7525,852 ops/ms
+Iteration   7: 7479,854 ops/ms
+Iteration   8: 7538,132 ops/ms
+Iteration   9: 7492,629 ops/ms
+Iteration  10: 7455,889 ops/ms
+
+# Run progress: 77,78% complete, ETA 00:02:06
+# Fork: 2 of 3
+# Warmup Iteration   1: 5625,853 ops/ms
+# Warmup Iteration   2: 7035,161 ops/ms
+# Warmup Iteration   3: 7513,890 ops/ms
+# Warmup Iteration   4: 7605,341 ops/ms
+# Warmup Iteration   5: 7950,259 ops/ms
+Iteration   1: 7383,004 ops/ms
+Iteration   2: 6487,955 ops/ms
+Iteration   3: 7021,073 ops/ms
+Iteration   4: 7412,096 ops/ms
+Iteration   5: 7425,675 ops/ms
+Iteration   6: 7350,177 ops/ms
+Iteration   7: 7323,068 ops/ms
+Iteration   8: 7320,657 ops/ms
+Iteration   9: 7393,112 ops/ms
+Iteration  10: 7321,248 ops/ms
+
+# Run progress: 80,56% complete, ETA 00:01:51
+# Fork: 3 of 3
+# Warmup Iteration   1: 5165,334 ops/ms
+# Warmup Iteration   2: 7388,911 ops/ms
+# Warmup Iteration   3: 7637,121 ops/ms
+# Warmup Iteration   4: 7529,880 ops/ms
+# Warmup Iteration   5: 7918,903 ops/ms
+Iteration   1: 7507,406 ops/ms
+Iteration   2: 7180,607 ops/ms
+Iteration   3: 7315,726 ops/ms
+Iteration   4: 7483,067 ops/ms
+Iteration   5: 7403,413 ops/ms
+Iteration   6: 7288,030 ops/ms
+Iteration   7: 7344,491 ops/ms
+Iteration   8: 7420,344 ops/ms
+Iteration   9: 7385,038 ops/ms
+Iteration  10: 7321,536 ops/ms
+
+
+Result "pt.ulisboa.fc.ppc.w2.W2Mutation.mixed":
+  7376,721 ±(99.9%) 140,963 ops/ms [Average]
+  (min, avg, max) = (6487,955, 7376,721, 7726,169), stdev = 210,987
+  CI (99.9%): [7235,758, 7517,685] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.5, OpenJDK 64-Bit Server VM, 21.0.5+11-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xms4G -Xmx4G -XX:+UseG1GC
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 10 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 8 threads, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: pt.ulisboa.fc.ppc.w2.W2Mutation.mixed
+# Parameters: (n = 100000, structure = SyncArrayList, writePercent = 20)
+
+# Run progress: 83,33% complete, ETA 00:01:35
+# Fork: 1 of 3
+# Warmup Iteration   1: 8527,737 ops/ms
+# Warmup Iteration   2: 8295,202 ops/ms
+# Warmup Iteration   3: 9312,624 ops/ms
+# Warmup Iteration   4: 12744,679 ops/ms
+# Warmup Iteration   5: 9228,242 ops/ms
+Iteration   1: 9434,658 ops/ms
+Iteration   2: 9331,165 ops/ms
+Iteration   3: 9059,904 ops/ms
+Iteration   4: 12425,435 ops/ms
+Iteration   5: 11554,543 ops/ms
+Iteration   6: 9004,786 ops/ms
+Iteration   7: 9260,462 ops/ms
+Iteration   8: 8487,784 ops/ms
+Iteration   9: 9549,901 ops/ms
+Iteration  10: 12985,574 ops/ms
+
+# Run progress: 86,11% complete, ETA 00:01:19
+# Fork: 2 of 3
+# Warmup Iteration   1: 8332,166 ops/ms
+# Warmup Iteration   2: 8839,654 ops/ms
+# Warmup Iteration   3: 9483,449 ops/ms
+# Warmup Iteration   4: 9278,318 ops/ms
+# Warmup Iteration   5: 9693,324 ops/ms
+Iteration   1: 9225,033 ops/ms
+Iteration   2: 9360,410 ops/ms
+Iteration   3: 9682,037 ops/ms
+Iteration   4: 9159,317 ops/ms
+Iteration   5: 9772,228 ops/ms
+Iteration   6: 9589,213 ops/ms
+Iteration   7: 12823,179 ops/ms
+Iteration   8: 9200,419 ops/ms
+Iteration   9: 9060,808 ops/ms
+Iteration  10: 13378,258 ops/ms
+
+# Run progress: 88,89% complete, ETA 00:01:03
+# Fork: 3 of 3
+# Warmup Iteration   1: 8491,458 ops/ms
+# Warmup Iteration   2: 8233,123 ops/ms
+# Warmup Iteration   3: 9508,318 ops/ms
+# Warmup Iteration   4: 13589,298 ops/ms
+# Warmup Iteration   5: 9215,594 ops/ms
+Iteration   1: 9465,310 ops/ms
+Iteration   2: 13818,791 ops/ms
+Iteration   3: 9481,120 ops/ms
+Iteration   4: 13376,240 ops/ms
+Iteration   5: 9359,466 ops/ms
+Iteration   6: 9175,421 ops/ms
+Iteration   7: 13307,639 ops/ms
+Iteration   8: 9382,102 ops/ms
+Iteration   9: 11429,283 ops/ms
+Iteration  10: 9366,798 ops/ms
+
+
+Result "pt.ulisboa.fc.ppc.w2.W2Mutation.mixed":
+  10350,243 ±(99.9%) 1134,005 ops/ms [Average]
+  (min, avg, max) = (8487,784, 10350,243, 13818,791), stdev = 1697,325
+  CI (99.9%): [9216,238, 11484,248] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.5, OpenJDK 64-Bit Server VM, 21.0.5+11-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xms4G -Xmx4G -XX:+UseG1GC
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 10 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 8 threads, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: pt.ulisboa.fc.ppc.w2.W2Mutation.mixed
+# Parameters: (n = 100000, structure = CopyOnWriteArrayList, writePercent = 20)
+
+# Run progress: 91,67% complete, ETA 00:00:47
+# Fork: 1 of 3
+# Warmup Iteration   1: 24,880 ops/ms
+# Warmup Iteration   2: 74,492 ops/ms
+# Warmup Iteration   3: 73,972 ops/ms
+# Warmup Iteration   4: 89,045 ops/ms
+# Warmup Iteration   5: 63,096 ops/ms
+Iteration   1: 11690,274 ops/ms
+Iteration   2: 97,143 ops/ms
+Iteration   3: 10467,424 ops/ms
+Iteration   4: 84,338 ops/ms
+Iteration   5: 8142,352 ops/ms
+Iteration   6: 6331,517 ops/ms
+Iteration   7: 4303,687 ops/ms
+Iteration   8: 120,262 ops/ms
+Iteration   9: 13101,053 ops/ms
+Iteration  10: 4018,528 ops/ms
+
+# Run progress: 94,44% complete, ETA 00:00:33
+# Fork: 2 of 3
+# Warmup Iteration   1: 25,094 ops/ms
+# Warmup Iteration   2: 82,405 ops/ms
+# Warmup Iteration   3: 78,218 ops/ms
+# Warmup Iteration   4: 89,264 ops/ms
+# Warmup Iteration   5: 160,904 ops/ms
+Iteration   1: 166,603 ops/ms
+Iteration   2: 4874,835 ops/ms
+Iteration   3: 3278,849 ops/ms
+Iteration   4: 13119,387 ops/ms
+Iteration   5: 13888,350 ops/ms
+Iteration   6: 4877,091 ops/ms
+Iteration   7: 14214,083 ops/ms
+Iteration   8: 8070,371 ops/ms
+Iteration   9: 3027,145 ops/ms
+Iteration  10: 8874,021 ops/ms
+
+# Run progress: 97,22% complete, ETA 00:00:17
+# Fork: 3 of 3
+# Warmup Iteration   1: 24,920 ops/ms
+# Warmup Iteration   2: 73,542 ops/ms
+# Warmup Iteration   3: 105,459 ops/ms
+# Warmup Iteration   4: 7904,153 ops/ms
+# Warmup Iteration   5: 17516,879 ops/ms
+Iteration   1: 12458,899 ops/ms
+Iteration   2: 2959,896 ops/ms
+Iteration   3: 13349,622 ops/ms
+Iteration   4: 15361,346 ops/ms
+Iteration   5: 17005,917 ops/ms
+Iteration   6: 110,045 ops/ms
+Iteration   7: 153,334 ops/ms
+Iteration   8: 7940,956 ops/ms
+Iteration   9: 8380,712 ops/ms
+Iteration  10: 5296,988 ops/ms
+
+
+Result "pt.ulisboa.fc.ppc.w2.W2Mutation.mixed":
+  7192,168 ±(99.9%) 3540,348 ops/ms [Average]
+  (min, avg, max) = (84,338, 7192,168, 17005,917), stdev = 5299,026
+  CI (99.9%): [3651,820, 10732,515] (assumes normal distribution)
+
+
+# Run complete. Total time: 00:11:09
+
+REMEMBER: The numbers below are just data. To gain reusable insights, you need to follow up on
+why the numbers are the way they are. Use profilers (see -prof, -lprof), design factorial
+experiments, perform baseline and negative tests that provide experimental control, make sure
+the benchmarking environment is safe on JVM/OS/HW level, ask for reviews from the domain experts.
+Do not assume the numbers tell you what you want them to tell.
+
+NOTE: Current JVM experimentally supports Compiler Blackholes, and they are in use. Please exercise
+extra caution when trusting the results, look into the generated code to check the benchmark still
+works, and factor in a small probability of new VM bugs. Additionally, while comparisons between
+different JVMs are already problematic, the performance difference caused by different Blackhole
+modes can be very significant. Please make sure you use the consistent Blackhole mode for comparisons.
+
+Benchmark            (n)            (structure)  (writePercent)   Mode  Cnt       Score      Error   Units
+W2Mutation.mixed   10000            SyncHashSet              20  thrpt   30    8265,017 ±  333,599  ops/ms
+W2Mutation.mixed   10000      ConcurrentHashSet              20  thrpt   30  105160,089 ± 6136,542  ops/ms
+W2Mutation.mixed   10000            SyncTreeSet              20  thrpt   30    2339,539 ±   47,587  ops/ms
+W2Mutation.mixed   10000  ConcurrentSkipListSet              20  thrpt   30   13476,642 ±  382,635  ops/ms
+W2Mutation.mixed   10000          SyncArrayList              20  thrpt   30    9808,362 ±  840,175  ops/ms
+W2Mutation.mixed   10000   CopyOnWriteArrayList              20  thrpt   30     804,697 ±    4,941  ops/ms
+W2Mutation.mixed  100000            SyncHashSet              20  thrpt   30    6346,857 ±  120,418  ops/ms
+W2Mutation.mixed  100000      ConcurrentHashSet              20  thrpt   30   84158,010 ± 3217,864  ops/ms
+W2Mutation.mixed  100000            SyncTreeSet              20  thrpt   30    1457,037 ±   37,486  ops/ms
+W2Mutation.mixed  100000  ConcurrentSkipListSet              20  thrpt   30    7376,721 ±  140,963  ops/ms
+W2Mutation.mixed  100000          SyncArrayList              20  thrpt   30   10350,243 ± 1134,005  ops/ms
+W2Mutation.mixed  100000   CopyOnWriteArrayList              20  thrpt   30    7192,168 ± 3540,348  ops/ms
+
+Benchmark result is saved to results/w2_t8.json

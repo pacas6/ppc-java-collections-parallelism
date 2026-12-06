@@ -1,0 +1,11 @@
+target/
+.idea/
+*.iml
+.venv/
+__pycache__/
+paper/*.aux
+paper/*.log
+paper/*.bbl
+paper/*.blg
+paper/*.out
+.DS_Store
